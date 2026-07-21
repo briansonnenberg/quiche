@@ -773,10 +773,9 @@ class QUICHE_EXPORT BalsaHeaders : public HeaderApi {
     if (case_option == CaseOption::kLowercase) {
       buffer->WriteString(absl::AsciiStrToLower(key));
     } else if (case_option == CaseOption::kPropercase) {
-      const auto& header_set = quiche::GetStandardHeaderSet();
-      auto it = header_set.find(key);
-      if (it != header_set.end()) {
-        buffer->WriteString(*it);
+      StandardHeaderId id = quiche::GetStandardHeaderId(key);
+      if (id != StandardHeaderId::kInvalid) {
+        buffer->WriteString(quiche::StandardHeaderIdToString(id));
       } else {
         buffer->WriteString(ToPropercase(key));
       }

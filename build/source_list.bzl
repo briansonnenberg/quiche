@@ -1119,6 +1119,7 @@ quiche_tests_srcs = [
     "balsa/balsa_headers_test.cc",
     "balsa/header_properties_test.cc",
     "balsa/simple_buffer_test.cc",
+    "balsa/standard_header_map_test.cc",
     "binary_http/binary_http_message_test.cc",
     "common/btree_scheduler_test.cc",
     "common/bug_utils_test.cc",

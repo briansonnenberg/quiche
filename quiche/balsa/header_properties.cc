@@ -1,4 +1,5 @@
 #include "quiche/balsa/header_properties.h"
+#include "quiche/balsa/standard_header_map.h"
 
 #include <array>
 #include <cstdint>
@@ -169,6 +170,44 @@ constexpr std::array<bool, 256> buildValidChunkExtensionValCharLookupTable() {
 }  // anonymous namespace
 
 bool IsMultivaluedHeader(absl::string_view header) {
+  StandardHeaderId id = GetStandardHeaderId(header);
+  if (id != StandardHeaderId::kInvalid) {
+    switch (id) {
+      case StandardHeaderId::kAccept:
+      case StandardHeaderId::kAcceptCharset:
+      case StandardHeaderId::kAcceptEncoding:
+      case StandardHeaderId::kAcceptLanguage:
+      case StandardHeaderId::kAcceptRanges:
+      case StandardHeaderId::kAccessControlAllowHeaders:
+      case StandardHeaderId::kAccessControlAllowMethods:
+      case StandardHeaderId::kAccessControlExposeHeaders:
+      case StandardHeaderId::kAccessControlRequestHeaders:
+      case StandardHeaderId::kAllow:
+      case StandardHeaderId::kCacheControl:
+      case StandardHeaderId::kConnection:
+      case StandardHeaderId::kContentEncoding:
+      case StandardHeaderId::kContentLanguage:
+      case StandardHeaderId::kExpect:
+      case StandardHeaderId::kIfMatch:
+      case StandardHeaderId::kIfNoneMatch:
+      case StandardHeaderId::kLink:
+      case StandardHeaderId::kPragma:
+      case StandardHeaderId::kProxyAuthenticate:
+      case StandardHeaderId::kTe:
+      case StandardHeaderId::kSecWebsocketExtensions:
+      case StandardHeaderId::kSetCookie:
+      case StandardHeaderId::kTrailer:
+      case StandardHeaderId::kTransferEncoding:
+      case StandardHeaderId::kUpgrade:
+      case StandardHeaderId::kVary:
+      case StandardHeaderId::kVia:
+      case StandardHeaderId::kWarning:
+      case StandardHeaderId::kWwwAuthenticate:
+        return true;
+      default:
+        break;
+    }
+  }
   static const MultivaluedHeadersSet* const multivalued_headers =
       buildMultivaluedHeaders();
   return multivalued_headers->contains(header);
