@@ -8,7 +8,7 @@
 #include <cstdint>
 
 #include "absl/strings/string_view.h"
-#include "quiche/common/platform/api/quiche_export.h"
+#include "quiche/balsa/standard_header_map.h"
 
 namespace quiche::header_properties {
 
@@ -17,6 +17,10 @@ namespace quiche::header_properties {
 // stops clients from sending multiple values of other headers, so this may not
 // be perfectly reliable in practice.
 QUICHE_EXPORT bool IsMultivaluedHeader(absl::string_view header);
+
+inline bool IsMultivaluedHeader(StandardHeaderId id) {
+  return kMultivaluedHeadersBitmap.IsSet(id);
+}
 
 // An array of characters that are invalid in HTTP header field names.
 // These are control characters, including \t, \n, \r, as well as space and

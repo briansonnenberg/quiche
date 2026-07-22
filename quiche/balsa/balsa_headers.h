@@ -32,6 +32,7 @@
 #include "quiche/common/platform/api/quiche_export.h"
 #include "quiche/common/platform/api/quiche_logging.h"
 #include "quiche/common/quiche_callbacks.h"
+#include "quiche/common/quiche_text_utils.h"
 
 namespace gfe2 {
 class Http2HeaderValidator;
@@ -773,10 +774,9 @@ class QUICHE_EXPORT BalsaHeaders : public HeaderApi {
     if (case_option == CaseOption::kLowercase) {
       buffer->WriteString(absl::AsciiStrToLower(key));
     } else if (case_option == CaseOption::kPropercase) {
-      const auto& header_set = quiche::GetStandardHeaderSet();
-      auto it = header_set.find(key);
-      if (it != header_set.end()) {
-        buffer->WriteString(*it);
+      StandardHeaderId id = GetStandardHeaderId(key);
+      if (id != StandardHeaderId::kInvalid) {
+        buffer->WriteString(StandardHeaderIdToString(id));
       } else {
         buffer->WriteString(ToPropercase(key));
       }
