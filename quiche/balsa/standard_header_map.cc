@@ -34,9 +34,12 @@ constexpr std::array<absl::string_view, kNumStandardHeaders> kStandardHeaders = 
     "Access-Control-Request-Method",
     "Age",
     "Allow",
+    "Alt-Svc",
     "Authorization",
     "Cache-Control",
+    "CDN-Cache-Control",
     "CDN-Loop",
+    "Clear-Site-Data",
     "Connection",
     "Content-Disposition",
     "Content-Encoding",
@@ -50,6 +53,7 @@ constexpr std::array<absl::string_view, kNumStandardHeaders> kStandardHeaders = 
     "Content-Type",
     "Cookie",
     "Cookie2",
+    "Cross-Origin-Embedder-Policy",
     "Cross-Origin-Opener-Policy",
     "Cross-Origin-Resource-Policy",
     "Date",
@@ -84,10 +88,13 @@ constexpr std::array<absl::string_view, kNumStandardHeaders> kStandardHeaders = 
     "Origin",
     "Overwrite",
     "P3P",
+    "Permissions-Policy",
     "Ping-From",
     "Ping-To",
     "Pragma",
+    "Priority",
     "Proxy-Authenticate",
+    "Proxy-Authorization",
     "Proxy-Connection",
     "Public-Key-Pins",
     "Public-Key-Pins-Report-Only",
@@ -97,6 +104,9 @@ constexpr std::array<absl::string_view, kNumStandardHeaders> kStandardHeaders = 
     "Refresh",
     "Report-To",
     "Retry-After",
+    "Sec-CH-UA",
+    "Sec-CH-UA-Mobile",
+    "Sec-CH-UA-Platform",
     "Sec-Fetch-Dest",
     "Sec-Fetch-Mode",
     "Sec-Fetch-Site",
@@ -120,6 +130,7 @@ constexpr std::array<absl::string_view, kNumStandardHeaders> kStandardHeaders = 
     "SourceMap",
     "Status-URI",
     "Strict-Transport-Security",
+    "Surrogate-Control",
     "TE",
     "Timeout",
     "Timing-Allow-Origin",
@@ -143,6 +154,7 @@ constexpr std::array<absl::string_view, kNumStandardHeaders> kStandardHeaders = 
     "X-Forwarded-Proto",
     "X-Google-Cache-Control",
     "X-OperaMini-Phone-UA",
+    "X-Real-IP",
     "X-UCBrowser-Device-UA",
     "X-UCBrowser-UA",
     "X-WebKit-CSP",
@@ -171,7 +183,10 @@ const StandardHeaderBitmap kMultivaluedHeadersBitmap = []() {
   b.Set(StandardHeaderId::kAccessControlExposeHeaders);
   b.Set(StandardHeaderId::kAccessControlRequestHeaders);
   b.Set(StandardHeaderId::kAllow);
+  b.Set(StandardHeaderId::kAltSvc);
   b.Set(StandardHeaderId::kCacheControl);
+  b.Set(StandardHeaderId::kCdnCacheControl);
+  b.Set(StandardHeaderId::kClearSiteData);
   b.Set(StandardHeaderId::kConnection);
   b.Set(StandardHeaderId::kContentEncoding);
   b.Set(StandardHeaderId::kContentLanguage);
@@ -179,11 +194,14 @@ const StandardHeaderBitmap kMultivaluedHeadersBitmap = []() {
   b.Set(StandardHeaderId::kIfMatch);
   b.Set(StandardHeaderId::kIfNoneMatch);
   b.Set(StandardHeaderId::kLink);
+  b.Set(StandardHeaderId::kPermissionsPolicy);
   b.Set(StandardHeaderId::kPragma);
   b.Set(StandardHeaderId::kProxyAuthenticate);
   b.Set(StandardHeaderId::kProxyConnection);
+  b.Set(StandardHeaderId::kSecChUa);
   b.Set(StandardHeaderId::kSecWebsocketExtensions);
   b.Set(StandardHeaderId::kSetCookie);
+  b.Set(StandardHeaderId::kSurrogateControl);
   b.Set(StandardHeaderId::kTe);
   b.Set(StandardHeaderId::kTrailer);
   b.Set(StandardHeaderId::kTransferEncoding);
@@ -299,6 +317,7 @@ inline StandardHeaderId SwarHeaderLookup(absl::string_view key) {
     case 7: {
       const uint64_t w0 = LoadNLower(key.data(), 7);
       switch (w0) {
+        case MakeNLower("alt-svc", 7): return StandardHeaderId::kAltSvc;
         case MakeNLower("cookie2", 7): return StandardHeaderId::kCookie2;
         case MakeNLower("expires", 7): return StandardHeaderId::kExpires;
         case MakeNLower("ping-to", 7): return StandardHeaderId::kPingTo;
@@ -318,6 +337,7 @@ inline StandardHeaderId SwarHeaderLookup(absl::string_view key) {
         case MakeNLower("if-match", 8): return StandardHeaderId::kIfMatch;
         case MakeNLower("if-range", 8): return StandardHeaderId::kIfRange;
         case MakeNLower("location", 8): return StandardHeaderId::kLocation;
+        case MakeNLower("priority", 8): return StandardHeaderId::kPriority;
         case MakeNLower("trailers", 8): return StandardHeaderId::kTrailers;
       }
       break;
@@ -360,10 +380,24 @@ inline StandardHeaderId SwarHeaderLookup(absl::string_view key) {
           }
           break;
         }
+        case Make64Lower("sec-ch-u"): {
+          const uint64_t w1 = LoadNLower(key.data() + 8, 1);
+          switch (w1) {
+            case MakeNLower("a", 1): return StandardHeaderId::kSecChUa;
+          }
+          break;
+        }
         case Make64Lower("sourcema"): {
           const uint64_t w1 = LoadNLower(key.data() + 8, 1);
           switch (w1) {
             case MakeNLower("p", 1): return StandardHeaderId::kSourcemap;
+          }
+          break;
+        }
+        case Make64Lower("x-real-i"): {
+          const uint64_t w1 = LoadNLower(key.data() + 8, 1);
+          switch (w1) {
+            case MakeNLower("p", 1): return StandardHeaderId::kXRealIp;
           }
           break;
         }
@@ -623,6 +657,13 @@ inline StandardHeaderId SwarHeaderLookup(absl::string_view key) {
           }
           break;
         }
+        case Make64Lower("clear-si"): {
+          const uint64_t w1 = LoadNLower(key.data() + 8, 7);
+          switch (w1) {
+            case MakeNLower("te-data", 7): return StandardHeaderId::kClearSiteData;
+          }
+          break;
+        }
         case Make64Lower("public-k"): {
           const uint64_t w1 = LoadNLower(key.data() + 8, 7);
           switch (w1) {
@@ -666,6 +707,13 @@ inline StandardHeaderId SwarHeaderLookup(absl::string_view key) {
           }
           break;
         }
+        case Make64Lower("sec-ch-u"): {
+          const uint64_t w1 = LoadNLower(key.data() + 8, 8);
+          switch (w1) {
+            case MakeNLower("a-mobile", 8): return StandardHeaderId::kSecChUaMobile;
+          }
+          break;
+        }
         case Make64Lower("www-auth"): {
           const uint64_t w1 = LoadNLower(key.data() + 8, 8);
           switch (w1) {
@@ -686,6 +734,19 @@ inline StandardHeaderId SwarHeaderLookup(absl::string_view key) {
     case 17: {
       const uint64_t w0 = Load64Lower(key.data() + 0);
       switch (w0) {
+        case Make64Lower("cdn-cach"): {
+          const uint64_t w1 = Load64Lower(key.data() + 8);
+          switch (w1) {
+            case Make64Lower("e-contro"): {
+              const uint64_t w2 = LoadNLower(key.data() + 16, 1);
+              switch (w2) {
+                case MakeNLower("l", 1): return StandardHeaderId::kCdnCacheControl;
+              }
+              break;
+            }
+          }
+          break;
+        }
         case Make64Lower("if-modif"): {
           const uint64_t w1 = Load64Lower(key.data() + 8);
           switch (w1) {
@@ -719,6 +780,19 @@ inline StandardHeaderId SwarHeaderLookup(absl::string_view key) {
               const uint64_t w2 = LoadNLower(key.data() + 16, 1);
               switch (w2) {
                 case MakeNLower("y", 1): return StandardHeaderId::kSecWebsocketKey;
+              }
+              break;
+            }
+          }
+          break;
+        }
+        case Make64Lower("surrogat"): {
+          const uint64_t w1 = Load64Lower(key.data() + 8);
+          switch (w1) {
+            case Make64Lower("e-contro"): {
+              const uint64_t w2 = LoadNLower(key.data() + 16, 1);
+              switch (w2) {
+                case MakeNLower("l", 1): return StandardHeaderId::kSurrogateControl;
               }
               break;
             }
@@ -770,6 +844,19 @@ inline StandardHeaderId SwarHeaderLookup(absl::string_view key) {
           }
           break;
         }
+        case Make64Lower("permissi"): {
+          const uint64_t w1 = Load64Lower(key.data() + 8);
+          switch (w1) {
+            case Make64Lower("ons-poli"): {
+              const uint64_t w2 = LoadNLower(key.data() + 16, 2);
+              switch (w2) {
+                case MakeNLower("cy", 2): return StandardHeaderId::kPermissionsPolicy;
+              }
+              break;
+            }
+          }
+          break;
+        }
         case Make64Lower("proxy-au"): {
           const uint64_t w1 = Load64Lower(key.data() + 8);
           switch (w1) {
@@ -777,6 +864,19 @@ inline StandardHeaderId SwarHeaderLookup(absl::string_view key) {
               const uint64_t w2 = LoadNLower(key.data() + 16, 2);
               switch (w2) {
                 case MakeNLower("te", 2): return StandardHeaderId::kProxyAuthenticate;
+              }
+              break;
+            }
+          }
+          break;
+        }
+        case Make64Lower("sec-ch-u"): {
+          const uint64_t w1 = Load64Lower(key.data() + 8);
+          switch (w1) {
+            case Make64Lower("a-platfo"): {
+              const uint64_t w2 = LoadNLower(key.data() + 16, 2);
+              switch (w2) {
+                case MakeNLower("rm", 2): return StandardHeaderId::kSecChUaPlatform;
               }
               break;
             }
@@ -809,6 +909,19 @@ inline StandardHeaderId SwarHeaderLookup(absl::string_view key) {
               const uint64_t w2 = LoadNLower(key.data() + 16, 3);
               switch (w2) {
                 case MakeNLower("nce", 3): return StandardHeaderId::kIfUnmodifiedSince;
+              }
+              break;
+            }
+          }
+          break;
+        }
+        case Make64Lower("proxy-au"): {
+          const uint64_t w1 = Load64Lower(key.data() + 8);
+          switch (w1) {
+            case Make64Lower("thorizat"): {
+              const uint64_t w2 = LoadNLower(key.data() + 16, 3);
+              switch (w2) {
+                case MakeNLower("ion", 3): return StandardHeaderId::kProxyAuthorization;
               }
               break;
             }
@@ -1146,6 +1259,13 @@ inline StandardHeaderId SwarHeaderLookup(absl::string_view key) {
         case Make64Lower("cross-or"): {
           const uint64_t w1 = Load64Lower(key.data() + 8);
           switch (w1) {
+            case Make64Lower("igin-emb"): {
+              const uint64_t w2 = LoadNLower(key.data() + 16, 12);
+              switch (w2) {
+                case MakeNLower("edder-policy", 12): return StandardHeaderId::kCrossOriginEmbedderPolicy;
+              }
+              break;
+            }
             case Make64Lower("igin-res"): {
               const uint64_t w2 = LoadNLower(key.data() + 16, 12);
               switch (w2) {
